@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Користувачі з API</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            padding: 6px;
+            margin-right: 8px;
+        }
+
+        .users-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .user-card {
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 12px;
+            width: 400px;
+        }
+
+        .user-card h2 {
+            margin: 0 0 8px;
+        }
+
+        .group {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Користувачі з публічного API</h1>
+
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        function UsersApiComponent() {
+            const [users, setUsers] = React.useState([]);
+            const [selectedUserId, setSelectedUserId] = React.useState("");
+            const [selectedGroup, setSelectedGroup] = React.useState("ЦА");
+
+            React.useEffect(() => {
+                fetch("https://jsonplaceholder.typicode.com/users")
+                    .then(response => response.json())
+                    .then(data => {
+                        const usersWithGroups = data.map(user => ({
+                            ...user,
+                            group: ""
+                        }));
+
+                        setUsers(usersWithGroups);
+
+                        if (usersWithGroups.length > 0) {
+                            setSelectedUserId(usersWithGroups[0].id);
+                        }
+                    })
+                    .catch(error => {
+                        console.log("Помилка завантаження користувачів:", error);
+                    });
+            }, []);
+
+            function assignGroup() {
+                const updatedUsers = users.map(user => {
+                    if (user.id === Number(selectedUserId)) {
+                        return {
+                            ...user,
+                            group: selectedGroup
+                        };
+                    }
+
+                    return user;
+                });
+
+                setUsers(updatedUsers);
+            }
+
+            return (
+                <div>
+                    <div className="controls">
+                        <select
+                            value={selectedUserId}
+                            onChange={event => setSelectedUserId(event.target.value)}
+                        >
+                            {users.map(user => (
+                                <option key={user.id} value={user.id}>
+                                    {user.name}
+                                </option>
+                            ))}
+                        </select>
+
+                        <select
+                            value={selectedGroup}
+                            onChange={event => setSelectedGroup(event.target.value)}
+                        >
+                            <option value="ЦА">ЦА</option>
+                            <option value="Постійні клієнти">Постійні клієнти</option>
+                            <option value="Інші">Інші</option>
+                        </select>
+
+                        <button onClick={assignGroup}>
+                            Позначити користувача
+                        </button>
+                    </div>
+
+                    <div className="users-list">
+                        {users.map(user => (
+                            <div className="user-card" key={user.id}>
+                                <h2>{user.name}</h2>
+
+                                <p>Username: {user.username}</p>
+                                <p>Email: {user.email}</p>
+                                <p>Телефон: {user.phone}</p>
+                                <p>Сайт: {user.website}</p>
+
+                                <h3>Адреса</h3>
+                                <p>Місто: {user.address.city}</p>
+                                <p>Вулиця: {user.address.street}</p>
+                                <p>Квартира/офіс: {user.address.suite}</p>
+                                <p>Поштовий індекс: {user.address.zipcode}</p>
+                                <p>Координати: {user.address.geo.lat}, {user.address.geo.lng}</p>
+
+                                <h3>Компанія</h3>
+                                <p>Назва: {user.company.name}</p>
+                                <p>Слоган: {user.company.catchPhrase}</p>
+
+                                <p className="group">
+                                    Група: {user.group === "" ? "не призначена" : user.group}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<UsersApiComponent />);
+    </script>
+</body>
+</html>

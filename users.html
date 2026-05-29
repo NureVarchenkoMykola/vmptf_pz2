@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Список користувачів</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .controls {
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            padding: 6px;
+            margin-right: 8px;
+        }
+
+        #users-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .user-card {
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 12px;
+            width: 350px;
+        }
+
+        .user-card h2 {
+            margin: 0 0 8px;
+        }
+
+        .group {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Список користувачів</h1>
+
+    <div class="controls">
+        <select id="user-select"></select>
+
+        <select id="group-select">
+            <option value="ЦА">ЦА</option>
+            <option value="Постійні клієнти">Постійні клієнти</option>
+            <option value="Інші">Інші</option>
+        </select>
+
+        <button onclick="assignGroup()">Позначити користувача</button>
+    </div>
+
+    <div id="users-list"></div>
+
+    <script>
+        const users = [
+            {
+                name: "Микола",
+                email: "mykola@gmail.com",
+                group: ""
+            },
+            {
+                name: "Олена",
+                email: "olena@gmail.com",
+                group: ""
+            },
+            {
+                name: "Андрій",
+                email: "andriy@gmail.com",
+                group: ""
+            },
+            {
+                name: "Марія",
+                email: "maria@gmail.com",
+                group: ""
+            }
+        ];
+
+        const usersList = document.getElementById("users-list");
+        const userSelect = document.getElementById("user-select");
+        const groupSelect = document.getElementById("group-select");
+
+        function fillUserSelect() {
+            users.forEach((user, index) => {
+                const option = document.createElement("option");
+
+                option.value = index;
+                option.textContent = user.name;
+
+                userSelect.appendChild(option);
+            });
+        }
+
+        function renderUsers() {
+            usersList.innerHTML = "";
+
+            users.forEach(user => {
+                const userCard = document.createElement("div");
+                userCard.className = "user-card";
+
+                const nameElement = document.createElement("h2");
+                nameElement.textContent = user.name;
+
+                const emailElement = document.createElement("p");
+                emailElement.textContent = "Email: " + user.email;
+
+                const groupElement = document.createElement("p");
+                groupElement.className = "group";
+
+                if (user.group === "") {
+                    groupElement.textContent = "Група: не призначена";
+                } else {
+                    groupElement.textContent = "Група: " + user.group;
+                }
+
+                userCard.appendChild(nameElement);
+                userCard.appendChild(emailElement);
+                userCard.appendChild(groupElement);
+
+                usersList.appendChild(userCard);
+            });
+        }
+
+        function assignGroup() {
+            const selectedUserIndex = userSelect.value;
+            const selectedGroup = groupSelect.value;
+
+            users[selectedUserIndex].group = selectedGroup;
+
+            renderUsers();
+        }
+
+        fillUserSelect();
+        renderUsers();
+    </script>
+</body>
+</html>

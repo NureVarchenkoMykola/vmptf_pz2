@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Парсер JSON</title>
+</head>
+<body>
+    <h1>Парсер JSON</h1>
+
+    <textarea id="json-input" rows="10" cols="60">
+{
+    "name": "Микола",
+    "age": 19,
+    "hobbies": ["програмування", "спорт", "ігри"],
+    "student": true,
+    "address": {
+        "city": "Харків",
+        "country": "Україна"
+    }
+}
+    </textarea>
+
+    <br><br>
+
+    <button onclick="parseJson()">Розпарсити JSON</button>
+
+    <h2>Результат:</h2>
+    <div id="result"></div>
+
+    <script>
+        function parseJson() {
+            const input = document.getElementById('json-input').value;
+            const result = document.getElementById('result');
+
+            result.innerHTML = '';
+
+            try {
+                const parsedData = JSON.parse(input);
+
+                const tree = createTree(parsedData);
+                result.appendChild(tree);
+            } catch (error) {
+                const errorMessage = document.createElement('p');
+                errorMessage.textContent = 'Помилка: введено неправильний JSON';
+                result.appendChild(errorMessage);
+            }
+        }
+
+        function createTree(data) {
+            const ul = document.createElement('ul');
+
+            if (Array.isArray(data)) {
+                data.forEach((item, index) => {
+                    const li = document.createElement('li');
+
+                    if (typeof item === 'object' && item !== null) {
+                        li.textContent = '[' + index + ']:';
+                        li.appendChild(createTree(item));
+                    } else {
+                        li.textContent = '[' + index + ']: ' + item;
+                    }
+
+                    ul.appendChild(li);
+                });
+            } else if (typeof data === 'object' && data !== null) {
+                for (const key in data) {
+                    const li = document.createElement('li');
+
+                    if (typeof data[key] === 'object' && data[key] !== null) {
+                        li.textContent = key + ':';
+                        li.appendChild(createTree(data[key]));
+                    } else {
+                        li.textContent = key + ': ' + data[key];
+                    }
+
+                    ul.appendChild(li);
+                }
+            } else {
+                const li = document.createElement('li');
+                li.textContent = data;
+                ul.appendChild(li);
+            }
+
+            return ul;
+        }
+    </script>
+</body>
+</html>

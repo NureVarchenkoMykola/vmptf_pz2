@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Практичне заняття 2</title>
+</head>
+<body>
+    <h1>Дані про себе</h1>
+
+    <div id="user-info"></div>
+
+    <script>
+        fetch('data.json')
+            .then(response => response.text())
+            .then(jsonText => {
+                const data = JSON.parse(jsonText);
+
+                const container = document.getElementById('user-info');
+
+                const nameElement = document.createElement('p');
+                nameElement.textContent = 'Імʼя: ' + data.name;
+
+                const ageElement = document.createElement('p');
+                ageElement.textContent = 'Вік: ' + data.age;
+
+                const hobbiesTitle = document.createElement('p');
+                hobbiesTitle.textContent = 'Хобі:';
+
+                const hobbiesList = document.createElement('ul');
+
+                data.hobbies.forEach(hobby => {
+                    const hobbyItem = document.createElement('li');
+                    hobbyItem.textContent = hobby;
+                    hobbiesList.appendChild(hobbyItem);
+                });
+
+                container.appendChild(nameElement);
+                container.appendChild(ageElement);
+                container.appendChild(hobbiesTitle);
+                container.appendChild(hobbiesList);
+            })
+            .catch(error => {
+                console.error('Помилка завантаження JSON:', error);
+            });
+    </script>
+</body>
+</html>
